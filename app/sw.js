@@ -1,5 +1,5 @@
 // Primero la red (siempre lo último); sin conexión, la copia guardada.
-const CACHE = "calendata-html-11";
+const CACHE = "calendata-html-12";
 const ARCHIVOS = ["./", "index.html", "estilos.css", "app.js", "datos.js", "paquetes.js", "avisos.js", "manifest.webmanifest",
   "fuentes/caviardreams.ttf", "iconos/app-192.png", ...["inicio-fondo", "inicio-logo", "logo", "menu_calendario", "menu_turno", "menu_anual", "menu_festivo", "menu_antiguedad", "menu_permisos", "menu_social", "menu_afiliate", "menu_ajustes", "menu_descargar", "menu_salir", "lista-matrimonio", "lista-nacimiento", "lista-lactancia", "lista-hospitalizacion", "lista-fallecimiento", "lista-urgencia", "lista-traslado", "lista-juicio", "lista-examen", "lista-gafas", "lista-conducir", "lista-guarderia", "lista-ss", "lista-estudiante", "lista-discapacidad", "lista-prestamo"].map(n => `iconos/${n}.png`),
   ...Array.from({ length: 12 }, (_, i) => `iconos/dia-${i + 1}.png`)];
