@@ -1,0 +1,14 @@
+{
+  "name": "CalenData",
+  "short_name": "CalenData",
+  "lang": "es",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#3a274c",
+  "theme_color": "#3a274c",
+  "icons": [
+    { "src": "iconos/app-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "iconos/app-512.png", "sizes": "512x512", "type": "image/png" }
+  ]
+}
