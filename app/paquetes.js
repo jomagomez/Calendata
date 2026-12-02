@@ -82,13 +82,15 @@ function abrirSqlite(bytes) {
       if (tipo === 5) { yield* filas(v.getUint32(p), nivel + 1); continue; }
       let largo, finCab, t;
       [largo, p] = varint(p);
-      [, p] = varint(p); // rowid
+      let rowid;
+      [rowid, p] = varint(p);
       if (largo > util - 35) throw new Error("Registro demasiado grande.");
       const inicio = p;
       [finCab, p] = varint(p);
       finCab += inicio;
       let d = finCab;
       const fila = [];
+      fila.rowid = rowid;
       while (p < finCab) {
         [t, p] = varint(p);
         const [dato, ocupa] = valor(t, d);
@@ -101,8 +103,44 @@ function abrirSqlite(bytes) {
   }
 
   const tablas = {};
-  for (const [tipo, nombre, , raiz] of filas(1)) if (tipo === "table") tablas[nombre] = raiz;
-  return nombre => tablas[nombre] ? [...filas(tablas[nombre])] : [];
+  for (const [tipo, nombre, , raiz, sql] of filas(1)) {
+    if (tipo === "table") tablas[nombre] = { raiz, columnas: columnasDe(sql || "") };
+  }
+  // Cada fila como objeto { columna: valor }, con los nombres en minúsculas
+  return nombre => {
+    const t = tablas[nombre];
+    if (!t) return [];
+    return [...filas(t.raiz)].map(fila => {
+      const obj = {};
+      t.columnas.forEach(({ nombre: c, esRowid }, i) => { obj[c] = esRowid ? fila.rowid : fila[i] ?? null; });
+      return obj;
+    });
+  };
+}
+
+// Nombres de columna de un CREATE TABLE, en su orden. Una columna "INTEGER PRIMARY KEY"
+// no se guarda en la fila: su valor es el rowid.
+function columnasDe(sql) {
+  const cuerpo = sql.slice(sql.indexOf("(") + 1, sql.lastIndexOf(")"));
+  const partes = [];
+  let nivel = 0, actual = "", comilla = null;
+  for (const c of cuerpo) {
+    if (comilla) { if (c === comilla) comilla = null; }
+    else if (`"'\`[`.includes(c)) comilla = c === "[" ? "]" : c;
+    else if (c === "(") nivel++;
+    else if (c === ")") nivel--;
+    else if (c === "," && !nivel) { partes.push(actual); actual = ""; continue; }
+    actual += c;
+  }
+  partes.push(actual);
+  return partes.map(s => s.trim())
+    .filter(s => s && !/^(constraint|primary|unique|check|foreign)\b/i.test(s))
+    .map(s => {
+      const m = /^("([^"]*)"|\[([^\]]*)\]|`([^`]*)`|'([^']*)'|(\S+))\s*(.*)$/s.exec(s);
+      const nombre = (m[2] ?? m[3] ?? m[4] ?? m[5] ?? m[6]).toLowerCase();
+      const resto = m[7];
+      return { nombre, esRowid: /^integer\b/i.test(resto) && /\bprimary\s+key\b/i.test(resto) && !/\bdesc\b/i.test(resto) };
+    });
 }
 
 // Devuelve { Tipo1: { 1: [12 listas de días] ... } ... }, igual que datos.js
@@ -117,7 +155,11 @@ async function leerPaquete(bytes, anio) {
     resultado[id] = {};
     for (let n = 1; n <= 7; n++) {
       const dias = meses.map(() => new Set());
-      for (const [dia, mes, color] of tabla("Turno " + n)) {
+      const filasTurno = tabla("Turno " + n);
+      if (filasTurno.length && !["dia", "mes", "color"].every(c => c in filasTurno[0])) {
+        throw new Error(`La tabla «Turno ${n}» de ${archivo} no tiene las columnas dia, mes y color.`);
+      }
+      for (const { dia, mes, color } of filasTurno) {
         const [nombre, a] = String(mes).trim().split(/\s+/);
         if (Number(color) === 1 && a === String(anio) && meses.includes(nombre)) dias[meses.indexOf(nombre)].add(Number(dia));
       }

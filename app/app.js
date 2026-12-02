@@ -260,21 +260,21 @@ function abrir(dlg) {
   if (!dlg.open) dlg.showModal();
 }
 
+// La empresa se elige en Ajustes; aquí solo el turno
 function abrirTurno() {
-  $("listaEmpresas").replaceChildren(...Object.entries(EMPRESAS).map(([id, e]) =>
-    opcion(e.rotulo ? `${e.nombre} ${e.rotulo}` : e.nombre, id === empresa, () => {
-      elegirEmpresa(id);
-      abrirTurno();
-    })));
   const n = EMPRESAS[empresa].turnos;
-  $("tituloTurnos").hidden = n === 1;
-  $("listaTurnos").replaceChildren(...(n === 1 ? [] : Array.from({ length: n }, (_, i) =>
+  if (n === 1) {
+    avisar("Este servicio solo tiene un turno. Cambia de servicio en Ajustes.");
+    return;
+  }
+  $("tituloTurnos").textContent = "Turno · " + EMPRESAS[empresa].nombre;
+  $("listaTurnos").replaceChildren(...Array.from({ length: n }, (_, i) =>
     opcion("Turno " + (i + 1), turno === i + 1, () => {
       turno = i + 1;
       guardar("turno", turno);
       pintar();
       $("dlgTurno").close();
-    }))));
+    })));
   abrir($("dlgTurno"));
 }
 
@@ -287,9 +287,62 @@ function abrirAnio() {
   abrir($("dlgAnio"));
 }
 
-function abrirWeb(url) {
-  $("marcoWeb").src = url;
+// --- Páginas informativas: se guardan para poder verlas sin conexión ---
+// Son páginas autónomas (sin imágenes ni estilos externos): basta con guardar su HTML.
+const UN_DIA = 86400000;
+let paginaAbierta = null;
+
+function mostrarPagina(html) {
+  $("marcoWeb").srcdoc = html;
+}
+
+function mensajePagina(texto) {
+  mostrarPagina(`<!doctype html><meta charset="utf-8"><body style="margin:0;display:grid;place-items:center;min-height:90vh;`
+    + `font:17px system-ui,sans-serif;color:#9dafc1;background:#06101d;text-align:center;padding:24px">${texto}`);
+}
+
+async function descargarPagina(url) {
+  const r = await fetch(url, { cache: "no-cache" });
+  if (!r.ok) throw new Error();
+  return r.text();
+}
+
+function guardarPaginas(nuevas) {
+  guardar("paginas", { ...(leer("paginas") || {}), ...nuevas });
+}
+
+async function abrirWeb(url) {
+  paginaAbierta = url;
+  const guardada = (leer("paginas") || {})[url];
+  if (guardada) mostrarPagina(guardada);
+  else mensajePagina("Cargando...");
   abrir($("dlgWeb"));
+  // Se pide la versión al día; si ya se estaba viendo la guardada, se cambia solo si es distinta
+  try {
+    const html = await descargarPagina(url);
+    if (html !== guardada) {
+      guardarPaginas({ [url]: html });
+      if (paginaAbierta === url) mostrarPagina(html);
+    }
+  } catch {
+    if (!guardada && paginaAbierta === url) {
+      mensajePagina("Sin conexión.<br><br>Esta página todavía no se ha guardado en el móvil.<br>Ábrela una vez con conexión y después podrás verla sin ella.");
+    }
+  }
+}
+
+// Al arrancar, como mucho una vez al día, se guardan todas para tenerlas sin conexión
+async function guardarTodasLasPaginas() {
+  if (Date.now() - (leer("paginasHora") || 0) < UN_DIA) return;
+  const urls = [...PERMISOS, ...FONDO_SOCIAL].map(x => `${WEB}${x[3]}.html`)
+    .concat([...document.querySelectorAll("#menu a")].map(a => a.href));
+  const nuevas = {};
+  let fallos = 0;
+  await Promise.all(urls.map(async url => {
+    try { nuevas[url] = await descargarPagina(url); } catch { fallos++; }
+  }));
+  guardarPaginas(nuevas);
+  if (!fallos) guardar("paginasHora", Date.now());
 }
 
 function abrirLista(titulo, items) {
@@ -506,7 +559,8 @@ async function descargarAnio(a) {
         () => instalarAnio(a, datos), { titulo: "Confirmar importación", si: "Instalar", no: "Cancelar" });
     }
   } catch (e) {
-    avisar(e instanceof RangeError ? "El paquete está dañado." : e.message, null, { titulo: "Descarga" });
+    // Los mensajes propios se lanzan con Error; cualquier otro (RangeError, TypeError...) es un paquete dañado
+    avisar(e.constructor === Error && e.message ? e.message : "El paquete está dañado.", null, { titulo: "Descarga" });
   } finally {
     descargando = false;
     $("gestionEstado").textContent = "Estado anual · " + estadoAnual()[0];
@@ -564,7 +618,10 @@ $("menu").addEventListener("click", ev => {
   ACCIONES[accion]();
 });
 
-$("dlgWeb").addEventListener("close", () => { $("marcoWeb").src = "about:blank"; });
+$("dlgWeb").addEventListener("close", () => {
+  paginaAbierta = null;
+  $("marcoWeb").srcdoc = "";
+});
 
 // --- Instalación: abierta como aplicación no hay barra de direcciones ni botones ---
 const instalada = navigator.standalone === true || matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
@@ -671,6 +728,7 @@ document.addEventListener("visibilitychange", () => { if (!document.hidden) pint
 aplicarTema();
 irAHoy();
 actualizarComplementos();
+guardarTodasLasPaginas();
 
 // Pantalla de inicio: 4 segundos, como en Android; al tocarla se salta
 function cerrarInicio() {

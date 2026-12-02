@@ -105,7 +105,7 @@ button {
 }
 
 .dia:disabled { cursor: default; }
-.marca { order: 1; flex: none; font-size: 14px; line-height: 1.15; color: var(--barra); }
+.marca { order: 1; flex: none; margin-top: 3px; font-size: 14px; line-height: 1.15; color: var(--barra); }
 .marca.puntos { color: var(--fiesta); height: 12px; font-size: 20px; line-height: 2px; }
 .con-nota { margin-left: 3px; color: var(--fiesta); font-size: 20px; line-height: 0; }
 .icono { order: 2; flex: 0 1 30px; min-height: 0; width: 30px; margin-top: 2px; object-fit: contain; pointer-events: none; }
@@ -243,6 +243,9 @@ button {
 #formAbreviatura .opciones, #formManual .opciones { margin: 0; }
 #avisoTexto { white-space: pre-line; margin-bottom: 18px; text-align: center; font-size: 16px; }
 #dlgAviso .opciones { margin: 0; }
+#dlgTurno { width: min(230px, 70vw); }
+#listaTurnos { grid-template-columns: 1fr; gap: 6px; }
+.ventana #listaTurnos button { min-height: 36px; }
 #avisoNo[hidden] + #avisoSi { grid-column: 1 / -1; }
 
 .resumen {

@@ -60,8 +60,6 @@
   </dialog>
 
   <dialog id="dlgTurno" class="ventana">
-    <h2>Empresa</h2>
-    <div id="listaEmpresas" class="opciones"></div>
     <h2 id="tituloTurnos">Turno</h2>
     <div id="listaTurnos" class="opciones"></div>
     <button class="cerrar">Aceptar</button>
@@ -121,7 +119,7 @@
 
   <dialog id="dlgWeb" class="pantalla-dia web" aria-label="Página">
     <button id="btnCerrarWeb" class="cerrar" autofocus>‹ Volver</button>
-    <iframe id="marcoWeb" title="Contenido"></iframe>
+    <iframe id="marcoWeb" title="Contenido" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
   </dialog>
 
   <dialog id="dlgGestion" class="selector" aria-labelledby="gestionTitulo">
