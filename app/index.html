@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#3a274c">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="CalenData">
+  <title>CalenData</title>
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="iconos/app-192.png">
+  <link rel="apple-touch-icon" href="iconos/app-180.png">
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <main class="app">
+    <header class="barra">
+      <button id="btnMenu" class="hamburguesa" aria-label="Abrir menú"><i></i><i></i><i></i></button>
+      <button id="titulo" class="titulo" aria-label="Cambiar empresa y turno"></button>
+    </header>
+    <nav class="meses" aria-label="Mes">
+      <button id="btnAnterior"></button>
+      <button id="btnMes" aria-label="Cambiar año" aria-live="polite"></button>
+      <button id="btnSiguiente"></button>
+    </nav>
+    <div class="semana" id="semana"></div>
+    <div class="dias" id="dias"></div>
+    <footer class="resumen" id="resumen"></footer>
+    <div class="inicio" id="inicio">
+      <p class="inicio-sobre">GESTIÓN DE TURNOS</p>
+      <div class="inicio-logo"><img src="iconos/inicio-logo.png" alt="UGT Serveis Públics, Serveis a la comunitat"></div>
+      <p class="inicio-titulo">CALENDATA</p>
+      <p class="inicio-lema">Tu calendario de trabajo</p>
+      <i class="inicio-linea"></i>
+      <p class="inicio-pie">CALENDARIO&ensp;·&ensp;TURNOS&ensp;·&ensp;FESTIVOS</p>
+    </div>
+  </main>
+
+  <dialog id="menu" class="menu" aria-label="Menú">
+    <div class="logo"><img src="iconos/logo.png" alt="UGT Serveis Públics: FCC, Valoriza, Urbaser y CLD"></div>
+    <button data-accion="hoy" autofocus><img src="iconos/menu_calendario.png" alt="">Calendario</button>
+    <button data-accion="turno"><img src="iconos/menu_turno.png" alt="">Turno</button>
+    <button data-accion="anual"><img src="iconos/menu_anual.png" alt="">Calendario Anual</button>
+    <a href="https://jomagomez.github.io/Calendata/complementos.html"><img src="iconos/menu_festivo.png" alt="">Comp. Festivo</a>
+    <a href="https://jomagomez.github.io/Calendata/antiguedad.html"><img src="iconos/menu_antiguedad.png" alt="">Antigüedad</a>
+    <button data-accion="permisos"><img src="iconos/menu_permisos.png" alt="">Permisos y Licencias</button>
+    <button data-accion="fondo"><img src="iconos/menu_social.png" alt="">Fondo Social</button>
+    <a href="https://jomagomez.github.io/Calendata/afiliate.html"><img src="iconos/menu_afiliate.png" alt="">Afíliate</a>
+    <button data-accion="ajustes"><img src="iconos/menu_ajustes.png" alt="">Ajustes</button>
+    <button data-accion="gestion"><img src="iconos/menu_descargar.png" alt="">Gestión anual</button>
+    <button id="btnInstalar" data-accion="instalar"><img src="iconos/menu_descargar.png" alt="">Instalar aplicación</button>
+    <button data-accion="salir"><img src="iconos/menu_salir.png" alt="">Salir</button>
+  </dialog>
+
+  <dialog id="dlgLista" class="pantalla-dia lista" aria-labelledby="listaTitulo">
+    <button class="cerrar" autofocus>‹ Volver</button>
+    <h1 id="listaTitulo"></h1>
+    <div id="listaItems"></div>
+  </dialog>
+
+  <dialog id="dlgTurno" class="ventana">
+    <h2 id="tituloTurnos">Turno</h2>
+    <div id="listaTurnos" class="opciones"></div>
+    <button class="cerrar">Aceptar</button>
+  </dialog>
+
+  <dialog id="dlgAnio" class="ventana">
+    <h2>Selecciona el año</h2>
+    <div id="listaAnios" class="opciones"></div>
+    <button class="cerrar">Cancelar</button>
+  </dialog>
+
+  <dialog id="dlgAjustes" class="pantalla-dia ajustes" aria-label="Ajustes">
+    <button class="cerrar" autofocus>‹ Volver</button>
+    <section class="marco">
+      <h2 id="ajustesServicio"></h2>
+      <div id="listaServicios" class="opciones"></div>
+    </section>
+    <section class="marco">
+      <h2>Estilos</h2>
+      <div id="listaTemas" class="temas"></div>
+    </section>
+    <section class="marco">
+      <h2>Abreviaturas</h2>
+      <div id="listaAbreviaturas" class="abreviaturas"></div>
+    </section>
+  </dialog>
+
+  <dialog id="dlgAbreviatura" class="ventana">
+    <form id="formAbreviatura">
+      <h2 id="abreviaturaTitulo"></h2>
+      <label for="abreviaturaTexto" id="abreviaturaAyuda"></label>
+      <input id="abreviaturaTexto" maxlength="2" placeholder="Máximo 2 caracteres" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+      <div class="opciones">
+        <button type="button" class="cerrar-claro">Cancelar</button>
+        <button type="submit" aria-pressed="true">Guardar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgDia" class="pantalla-dia" aria-labelledby="diaTitulo">
+    <form method="dialog" id="formDia">
+      <h1 id="diaTitulo" tabindex="-1" autofocus style="outline: none"></h1>
+      <div id="diaColores" class="colores" role="group" aria-label="Color del día"></div>
+      <label for="diaNota">Notas</label>
+      <textarea id="diaNota" placeholder="Incluir Notas . . ."></textarea>
+      <div id="diaIconos" class="marco iconos" role="group" aria-label="Icono del día"></div>
+      <div class="marco acciones">
+        <button type="button" id="btnEliminar" class="eliminar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18M8 6V4a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1v2M5 6l1 14a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1l1-14M10 11v6M14 11v6"/></svg>Eliminar</button>
+        <button type="button" id="btnVolver" class="volver">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Volver</button>
+        <button type="button" id="btnAceptar" class="aceptar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Aceptar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgWeb" class="pantalla-dia web" aria-label="Página">
+    <button id="btnCerrarWeb" class="cerrar" autofocus>‹ Volver</button>
+    <iframe id="marcoWeb" title="Contenido" sandbox="allow-scripts allow-popups allow-popups-to-escape-sandbox"></iframe>
+  </dialog>
+
+  <dialog id="dlgGestion" class="selector" aria-labelledby="gestionTitulo">
+    <h2 id="gestionTitulo">Gestión anual</h2>
+    <div class="filas">
+      <button id="gestionEstado" class="actual"></button>
+      <button id="gestionActualizar">Descargar / actualizar año</button>
+      <button id="gestionManual">Descarga manual año</button>
+    </div>
+    <button class="cerrar">Cancelar</button>
+  </dialog>
+
+  <dialog id="dlgManual" class="ventana">
+    <form id="formManual">
+      <h2>Descargar año</h2>
+      <label for="manualAnio">Escribe el año que quieres descargar.</label>
+      <input id="manualAnio" inputmode="numeric" maxlength="4" placeholder="Ejemplo: 2028" autocomplete="off">
+      <div class="opciones">
+        <button type="button" class="cerrar-claro">Cancelar</button>
+        <button type="submit" aria-pressed="true">Aceptar</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog id="dlgAnual" class="pantalla-dia anual" aria-labelledby="anualTitulo">
+    <div class="anual-cabecera">
+      <button class="cerrar" autofocus>‹ Volver</button>
+      <h1 id="anualTitulo"></h1>
+    </div>
+    <div id="anualMeses" class="anual-meses"></div>
+  </dialog>
+
+  <dialog id="dlgNoti" class="selector noti" aria-labelledby="notiTitulo" aria-describedby="notiTexto">
+    <div id="notiIcono" class="noti-icono" aria-hidden="true"></div>
+    <h2 id="notiTitulo"></h2>
+    <p id="notiTexto"></p>
+    <div class="noti-botones">
+      <button id="notiAceptar" autofocus></button>
+      <button id="notiCancelar"></button>
+    </div>
+  </dialog>
+
+  <dialog id="dlgAviso" class="ventana">
+    <h2 id="avisoTitulo">Aviso</h2>
+    <p id="avisoTexto"></p>
+    <div class="opciones">
+      <button id="avisoNo">No</button>
+      <button id="avisoSi" aria-pressed="true">Sí</button>
+    </div>
+  </dialog>
+
+  <script src="datos.js"></script>
+  <script src="paquetes.js"></script>
+  <script src="app.js"></script>
+  <script src="avisos.js"></script>
+</body>
+</html>
